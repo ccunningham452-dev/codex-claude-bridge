@@ -31,7 +31,7 @@ import {
   writeText,
 } from "../reports/artifacts.js";
 import { redactText } from "../security/redact.js";
-import { createSanitisedSnapshot } from "../security/snapshot.js";
+import { createSanitisedSnapshot, renderSnapshotExclusionSummary } from "../security/snapshot.js";
 import type { ParsedArgs } from "../args.js";
 import { booleanFlag, numberFlag, stringFlag } from "../args.js";
 
@@ -109,6 +109,7 @@ export async function runSpecLoop(args: ParsedArgs): Promise<number> {
         taskSummary,
         artifactKind: "spec",
         artifactPath: snapshot.artifactPath,
+        snapshotSkippedFiles: snapshot.skippedFiles,
         diff: redactText(git.diff),
         changedFiles: git.changedFiles,
         verification: [],
@@ -430,6 +431,10 @@ ${JSON.stringify(ignoredFindings, null, 2)}
 \`\`\`
 
 Do not re-raise ignored below-threshold findings unless new evidence makes them meet this round's severity threshold.
+
+Snapshot exclusions:
+These files/directories were not available inside Claude's sanitized snapshot. If a finding depends on missing context, say so.
+${renderSnapshotExclusionSummary(request.snapshotSkippedFiles)}
 
 Changed files:
 ${request.changedFiles.map((file) => `- ${file.status}: ${file.path}`).join("\n") || "- none"}

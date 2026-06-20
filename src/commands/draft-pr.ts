@@ -6,6 +6,7 @@ import type { DraftPrResult, ImplementationResult } from "../contracts/types.js"
 import { currentBranch, hasCommitsAheadOfBase } from "../git/branch.js";
 import { runCommand, shellQuote } from "../process.js";
 import { acquireLock, createRun, releaseLock, snapshotConfig, writeJson, writeText } from "../reports/artifacts.js";
+import { matchesAnyPattern } from "../security/globs.js";
 
 export async function runDraftPr(args: ParsedArgs): Promise<number> {
   const cwd = path.resolve(stringFlag(args, "cwd", process.cwd()));
@@ -80,6 +81,11 @@ export async function runDraftPr(args: ParsedArgs): Promise<number> {
       if (dryRun) {
         resultStatus = "committed";
       } else {
+        const unsafeChangedFiles = (await gitStatusPaths(cwd)).filter((file) => matchesAnyPattern(file, config.redaction.denyReadPatterns));
+        if (unsafeChangedFiles.length > 0) {
+          await writeJson(path.join(draftRoot, "unsafe-changed-files.json"), unsafeChangedFiles);
+          return await block(draftRoot, paths.runRoot, { runId: path.basename(paths.runRoot), implementationRunPath, branch, baseRef, title, reason: "unsafe_changed_files", verificationStatus });
+        }
         const add = await runCommand("git", ["add", "-A"], { cwd, timeoutMs: 120_000 });
         if (add.exitCode !== 0) {
           await writeCommandFailure(draftRoot, "git_add_failed", add);
@@ -299,6 +305,29 @@ async function readVerificationStatus(runRoot: string): Promise<DraftPrResult["v
 async function gitStatus(cwd: string): Promise<string> {
   const result = await runCommand("git", ["status", "--porcelain"], { cwd, timeoutMs: 30_000 });
   return result.stdout;
+}
+
+async function gitStatusPaths(cwd: string): Promise<string[]> {
+  const result = await runCommand("git", ["status", "--porcelain", "-z"], { cwd, timeoutMs: 30_000 });
+  if (result.exitCode !== 0) {
+    throw new Error(`git_status_failed: ${result.stderr || result.stdout}`);
+  }
+  return parsePorcelainZPaths(result.stdout);
+}
+
+function parsePorcelainZPaths(input: string): string[] {
+  const tokens = input.split("\0").filter(Boolean);
+  const paths: string[] = [];
+  for (let index = 0; index < tokens.length; index += 1) {
+    const token = tokens[index];
+    if (token.length < 4) continue;
+    const status = token.slice(0, 2);
+    paths.push(token.slice(3));
+    if (status.includes("R") || status.includes("C")) {
+      index += 1;
+    }
+  }
+  return paths;
 }
 
 function optionalString(args: ParsedArgs, name: string): string | undefined {

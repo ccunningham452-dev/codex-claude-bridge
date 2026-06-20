@@ -20,7 +20,7 @@ import {
 } from "../reports/artifacts.js";
 import { runCommand } from "../process.js";
 import { redactText } from "../security/redact.js";
-import { createSanitisedSnapshot } from "../security/snapshot.js";
+import { createSanitisedSnapshot, renderSnapshotExclusionSummary } from "../security/snapshot.js";
 import type { ParsedArgs } from "../args.js";
 import { booleanFlag, numberFlag, stringFlag } from "../args.js";
 
@@ -77,6 +77,7 @@ export async function runReview(args: ParsedArgs): Promise<number> {
       taskSummary,
       artifactKind: artifactPath ? (mode === "spec_review" ? "spec" : "diff") : "diff",
       artifactPath: snapshot.artifactPath,
+      snapshotSkippedFiles: snapshot.skippedFiles,
       diff: redactedGit.diff,
       changedFiles: redactedGit.changedFiles,
       verification: [],
@@ -231,6 +232,10 @@ Review discipline:
 
 Artifact path:
 ${request.artifactPath ?? "not provided"}
+
+Snapshot exclusions:
+These files/directories were not available inside Claude's sanitized snapshot. If a finding depends on missing context, say so.
+${renderSnapshotExclusionSummary(request.snapshotSkippedFiles)}
 
 Changed files:
 ${request.changedFiles.map((file) => `- ${file.status}: ${file.path}`).join("\n") || "- none"}

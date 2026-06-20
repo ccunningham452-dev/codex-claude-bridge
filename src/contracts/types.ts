@@ -73,6 +73,7 @@ export type ReviewRequest = {
   taskSummary: string;
   artifactKind: "spec" | "diff" | "pr";
   artifactPath?: string;
+  snapshotSkippedFiles: Array<{ path: string; reason: string }>;
   diff: string;
   changedFiles: Array<{
     path: string;
@@ -176,7 +177,7 @@ export type BridgeConfig = {
     postPrComments: boolean;
   };
   claude: {
-    strictMcpConfig: boolean;
+    strictMcpConfig: true;
     settingSources: string[];
     sessionStrategy: "fresh";
     reviewTimeoutMs: number;

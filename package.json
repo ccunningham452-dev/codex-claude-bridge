@@ -33,6 +33,7 @@
     ".codex-plugin/",
     "bridge.config.example.json",
     "README.md",
+    "PRIVACY.md",
     "SECURITY.md",
     "LICENSE"
   ],

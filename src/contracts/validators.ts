@@ -87,6 +87,9 @@ export function validateBridgeConfig(value: unknown): BridgeConfig {
   const specLoop = expectObject(loops.spec, "config.loops.spec");
   expectPositiveInteger(specLoop.minReviews, "config.loops.spec.minReviews");
   expectPositiveInteger(specLoop.maxReviews, "config.loops.spec.maxReviews");
+  if (Number(specLoop.minReviews) > Number(specLoop.maxReviews)) {
+    throw new Error("config.loops.spec.minReviews must be <= maxReviews");
+  }
   expectSeverity(specLoop.newFindingSeverityThresholdAfterRound1, "config.loops.spec.newFindingSeverityThresholdAfterRound1");
   expectStringArray(specLoop.allowedEditPaths, "config.loops.spec.allowedEditPaths");
   expectBoolean(specLoop.autoRevertOutOfScopeEdits, "config.loops.spec.autoRevertOutOfScopeEdits");
@@ -121,6 +124,9 @@ export function validateBridgeConfig(value: unknown): BridgeConfig {
 
   const claude = expectObject(config.claude, "config.claude");
   expectBoolean(claude.strictMcpConfig, "config.claude.strictMcpConfig");
+  if (claude.strictMcpConfig !== true) {
+    throw new Error("config.claude.strictMcpConfig must be true; the bridge always requires --strict-mcp-config to sandbox Claude review sessions");
+  }
   const settingSources = expectStringArray(claude.settingSources, "config.claude.settingSources");
   if (settingSources.length !== 1 || settingSources[0] !== "project") {
     throw new Error("config.claude.settingSources must be [\"project\"]");

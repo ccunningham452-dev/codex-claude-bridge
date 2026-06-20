@@ -1,7 +1,10 @@
 import assert from "node:assert/strict";
+import { mkdtemp, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import path from "node:path";
 import { test } from "node:test";
 import { parseArgs } from "../dist/args.js";
-import { DEFAULT_CONFIG } from "../dist/config.js";
+import { DEFAULT_CONFIG, loadConfig } from "../dist/config.js";
 import { parseClaudeJsonOutput } from "../dist/contracts/claude-output.js";
 import { isValidReviewStatusForMode, makeStableKey, validateBridgeConfig, validateReviewResult } from "../dist/contracts/validators.js";
 import { parseNameStatusZ } from "../dist/git/collect.js";
@@ -194,6 +197,16 @@ test("config validation rejects unsafe codex sandbox override", () => {
       ...DEFAULT_CONFIG,
       claude: {
         ...DEFAULT_CONFIG.claude,
+        strictMcpConfig: false,
+      },
+    }),
+    /strictMcpConfig must be true/,
+  );
+  assert.throws(() =>
+    validateBridgeConfig({
+      ...DEFAULT_CONFIG,
+      claude: {
+        ...DEFAULT_CONFIG.claude,
         effort: "ultra",
       },
     }),
@@ -207,6 +220,43 @@ test("config validation rejects unsafe codex sandbox override", () => {
       },
     }),
   );
+});
+
+test("config validation rejects spec min reviews greater than max reviews", () => {
+  assert.throws(
+    () =>
+      validateBridgeConfig({
+        ...DEFAULT_CONFIG,
+        loops: {
+          ...DEFAULT_CONFIG.loops,
+          spec: {
+            ...DEFAULT_CONFIG.loops.spec,
+            minReviews: 5,
+            maxReviews: 2,
+          },
+        },
+      }),
+    /minReviews must be <= maxReviews/,
+  );
+});
+
+test("loadConfig appends custom deny read patterns to defaults", async () => {
+  const repo = await mkdtemp(path.join(tmpdir(), "bridge-config-merge-"));
+  await writeFile(
+    path.join(repo, "bridge.config.json"),
+    JSON.stringify({
+      redaction: {
+        denyReadPatterns: ["custom/private/**", ".env"],
+      },
+    }),
+    "utf8",
+  );
+
+  const { config } = await loadConfig(repo);
+  assert.equal(config.redaction.denyReadPatterns.includes(".env"), true);
+  assert.equal(config.redaction.denyReadPatterns.includes("**/*.pem"), true);
+  assert.equal(config.redaction.denyReadPatterns.includes("custom/private/**"), true);
+  assert.equal(config.redaction.denyReadPatterns.filter((pattern) => pattern === ".env").length, 1);
 });
 
 test("extracts claude cost and usage from raw envelope", () => {

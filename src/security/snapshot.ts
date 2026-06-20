@@ -110,6 +110,18 @@ export async function createSanitisedSnapshot(input: {
   };
 }
 
+export function renderSnapshotExclusionSummary(skippedFiles: Array<{ path: string; reason: string }>, limit = 80): string {
+  if (skippedFiles.length === 0) {
+    return "- none";
+  }
+  const visible = skippedFiles
+    .slice(0, limit)
+    .map((file) => `- ${file.reason}: ${file.path}`)
+    .join("\n");
+  const remaining = skippedFiles.length > limit ? `\n- ... ${skippedFiles.length - limit} more omitted; inspect sanitised-snapshot-manifest.json` : "";
+  return `${visible}${remaining}`;
+}
+
 async function copyTree(input: {
   sourceRoot: string;
   current: string;

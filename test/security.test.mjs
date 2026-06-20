@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
 import { access, mkdir, mkdtemp, readFile, rm, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -50,6 +51,34 @@ test("sanitised snapshot excludes env and repo claude settings, then writes brid
   await rm(root, { recursive: true, force: true });
 });
 
+test("sanitised snapshot keeps common source filenames that contain key token or secret substrings", async () => {
+  const root = await mkdtemp(path.join(tmpdir(), "bridge-snapshot-common-names-"));
+  const sourceRoot = path.join(root, "repo");
+  const runRoot = path.join(root, "run");
+
+  await mkdir(path.join(sourceRoot, "src", "auth"), { recursive: true });
+  await mkdir(path.join(sourceRoot, "ui"), { recursive: true });
+  await writeFile(path.join(sourceRoot, "src", "auth", "tokenizer.ts"), "export const ok = true;\n", "utf8");
+  await writeFile(path.join(sourceRoot, "ui", "hotkey-handler.ts"), "export const ok = true;\n", "utf8");
+  await writeFile(path.join(sourceRoot, "src", "secretary.ts"), "export const ok = true;\n", "utf8");
+  await writeFile(path.join(sourceRoot, "src", "monkey.ts"), "export const ok = true;\n", "utf8");
+  await writeFile(path.join(sourceRoot, "api.token"), "secret token\n", "utf8");
+
+  const snapshot = await createSanitisedSnapshot({ sourceRoot, runRoot, config: DEFAULT_CONFIG });
+
+  await access(path.join(snapshot.snapshotRoot, "src", "auth", "tokenizer.ts"));
+  await access(path.join(snapshot.snapshotRoot, "ui", "hotkey-handler.ts"));
+  await access(path.join(snapshot.snapshotRoot, "src", "secretary.ts"));
+  await access(path.join(snapshot.snapshotRoot, "src", "monkey.ts"));
+  await assert.rejects(access(path.join(snapshot.snapshotRoot, "api.token")));
+  assert.deepEqual(snapshot.skippedFiles.find((file) => file.path === "api.token"), {
+    path: "api.token",
+    reason: "excluded",
+  });
+
+  await rm(root, { recursive: true, force: true });
+});
+
 test("sanitised snapshot skips symlinks", async () => {
   const root = await mkdtemp(path.join(tmpdir(), "bridge-snapshot-symlink-"));
   const sourceRoot = path.join(root, "repo");
@@ -92,6 +121,38 @@ test("sanitised snapshot copies external artifacts into the snapshot", async () 
   assert.equal(typeof manifest.summary.copiedBytes, "number");
 
   await rm(root, { recursive: true, force: true });
+});
+
+test("review dry run prompt discloses snapshot exclusions", async () => {
+  const repo = await mkdtemp(path.join(tmpdir(), "bridge-review-exclusions-"));
+  execFileSync("git", ["init", "-b", "main"], { cwd: repo });
+  execFileSync("git", ["config", "user.email", "test@example.com"], { cwd: repo });
+  execFileSync("git", ["config", "user.name", "Bridge Test"], { cwd: repo });
+  await writeFile(path.join(repo, "README.md"), "# Repo\n", "utf8");
+  await writeFile(path.join(repo, "package-lock.json"), "{}\n", "utf8");
+  await writeFile(path.join(repo, ".env"), "TOKEN=secret\n", "utf8");
+  execFileSync("git", ["add", "README.md", "package-lock.json"], { cwd: repo });
+  execFileSync("git", ["commit", "-m", "initial"], { cwd: repo });
+
+  const output = execFileSync("node", [
+    path.resolve("dist/cli.js"),
+    "review",
+    "--cwd",
+    repo,
+    "--artifact",
+    "README.md",
+    "--task",
+    "dry run",
+    "--dry-run",
+  ], { cwd: process.cwd(), encoding: "utf8" });
+  const parsed = JSON.parse(output);
+  const prompt = await readFile(path.join(parsed.runRoot, "rounds", "1", "claude-prompt.md"), "utf8");
+
+  assert.match(prompt, /Snapshot exclusions:/);
+  assert.match(prompt, /excluded: \.env/);
+  assert.match(prompt, /excluded: package-lock\.json/);
+
+  await rm(repo, { recursive: true, force: true });
 });
 
 test("explicit denied artifacts are copied with an override note and redacted", async () => {

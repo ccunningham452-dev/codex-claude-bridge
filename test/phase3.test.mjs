@@ -225,6 +225,47 @@ test("draft-pr auto-commit creates an audited local commit when configured", asy
   assert.equal(git(repo, ["status", "--porcelain"]), "");
 });
 
+test("draft-pr auto-commit blocks denied dirty files when called standalone", async () => {
+  const repo = await makeGitRepo();
+  await writeFile(path.join(repo, ".gitignore"), ".automation/\n", "utf8");
+  git(repo, ["add", ".gitignore"]);
+  git(repo, ["commit", "-m", "ignore automation"]);
+  git(repo, ["checkout", "-b", "feat/autocommit-secret"]);
+  await writeFile(
+    path.join(repo, "bridge.config.json"),
+    JSON.stringify({
+      verification: { commands: [{ name: "ok", command: "true" }] },
+      git: { autoCommitImplementation: true, autoPush: false, createDraftPr: false },
+    }),
+    "utf8",
+  );
+  await writeFile(path.join(repo, ".env"), "TOKEN=secret\n", "utf8");
+  await writeFile(path.join(repo, "feature.txt"), "feature\n", "utf8");
+
+  let error;
+  try {
+    execFileSync("node", [
+      path.resolve("dist/cli.js"),
+      "draft-pr",
+      "--cwd",
+      repo,
+      "--base",
+      "main",
+      "--title",
+      "feat: autocommit secret",
+    ], { cwd: process.cwd(), encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
+  } catch (caught) {
+    error = caught;
+  }
+
+  assert.equal(error?.status, 3);
+  const parsed = JSON.parse(error.stderr);
+  assert.equal(parsed.reason, "unsafe_changed_files");
+  const unsafe = JSON.parse(await readFile(path.join(parsed.runRoot, "draft-pr", "unsafe-changed-files.json"), "utf8"));
+  assert.deepEqual(unsafe, [".env"]);
+  assert.match(git(repo, ["status", "--porcelain"]), /\.env/);
+});
+
 test("draft-pr body discloses implementation overrides, changed files, and dependencies", async () => {
   const repo = await makeGitRepo();
   await writeFile(path.join(repo, ".gitignore"), ".automation/\n", "utf8");

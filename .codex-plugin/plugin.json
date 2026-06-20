@@ -19,8 +19,8 @@
     "category": "Productivity",
     "capabilities": ["Interactive", "Write"],
     "websiteURL": "https://github.com/ccunningham452-dev/codex-claude-bridge",
-    "privacyPolicyURL": "https://github.com/ccunningham452-dev/codex-claude-bridge/blob/main/SECURITY.md",
-    "termsOfServiceURL": "https://github.com/ccunningham452-dev/codex-claude-bridge/blob/main/README.md",
+    "privacyPolicyURL": "https://github.com/ccunningham452-dev/codex-claude-bridge/blob/main/PRIVACY.md",
+    "termsOfServiceURL": "https://github.com/ccunningham452-dev/codex-claude-bridge/blob/main/LICENSE",
     "defaultPrompt": [
       "Use the bridge to spec, review, implement, and stop before merge.",
       "Use the bridge to run Claude review on this PR.",

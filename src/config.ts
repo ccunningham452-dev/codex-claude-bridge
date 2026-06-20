@@ -51,9 +51,15 @@ export const DEFAULT_CONFIG: BridgeConfig = {
       "**/.env",
       "**/.env.*",
       "**/secrets/**",
-      "**/*secret*",
-      "**/*token*",
-      "**/*key*",
+      "**/*credential*",
+      "**/*credentials*",
+      "**/*.secret",
+      "**/*.secrets",
+      "**/*.token",
+      "**/*auth-token*",
+      "**/*.key",
+      "**/*api-key*",
+      "**/*private-key*",
       "**/*.pem",
       "**/*.p12",
       "**/*.mobileprovision",
@@ -107,13 +113,16 @@ export async function loadConfig(cwd: string): Promise<{ config: BridgeConfig; p
   }
 }
 
-function deepMerge<T>(base: T, override: unknown): T {
+function deepMerge<T>(base: T, override: unknown, keyPath: string[] = []): T {
+  if (Array.isArray(base) && Array.isArray(override) && keyPath.join(".") === "redaction.denyReadPatterns") {
+    return [...new Set([...base, ...override])] as T;
+  }
   if (!isPlainObject(base) || !isPlainObject(override)) {
     return (override === undefined ? base : override) as T;
   }
   const output: Record<string, unknown> = { ...base };
   for (const [key, value] of Object.entries(override)) {
-    output[key] = key in output ? deepMerge(output[key], value) : value;
+    output[key] = key in output ? deepMerge(output[key], value, [...keyPath, key]) : value;
   }
   return output as T;
 }

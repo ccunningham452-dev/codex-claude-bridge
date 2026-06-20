@@ -33,7 +33,7 @@ import {
   type RunPaths,
 } from "../reports/artifacts.js";
 import { redactText } from "../security/redact.js";
-import { createSanitisedSnapshot } from "../security/snapshot.js";
+import { createSanitisedSnapshot, renderSnapshotExclusionSummary } from "../security/snapshot.js";
 
 export type PrReviewPassResult = {
   exitCode: number;
@@ -165,6 +165,7 @@ export async function runPrReviewPass(input: {
     taskSummary: input.taskSummary,
     artifactKind: "pr",
     artifactPath: snapshot.artifactPath,
+    snapshotSkippedFiles: snapshot.skippedFiles,
     diff: collection.redactedDiff,
     changedFiles: collection.changedFiles,
     verification: [],
@@ -530,6 +531,10 @@ Previously ignored below-threshold findings:
 \`\`\`json
 ${JSON.stringify(ignoredFindings, null, 2)}
 \`\`\`
+
+Snapshot exclusions:
+These files/directories were not available inside Claude's sanitized snapshot. If a finding depends on missing context, say so.
+${renderSnapshotExclusionSummary(request.snapshotSkippedFiles)}
 
 Changed files:
 ${request.changedFiles.map((file) => `- ${file.status}: ${file.path}`).join("\n") || "- none"}
