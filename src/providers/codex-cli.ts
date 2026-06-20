@@ -15,6 +15,8 @@ export function buildCodexExecArgs(input: {
     input.config.codex.sandbox,
     "-c",
     `sandbox_workspace_write.network_access=${networkValue}`,
+    "-c",
+    `model_reasoning_effort="${input.config.codex.effort}"`,
     "--json",
     "--output-last-message",
     input.outputLastMessagePath,
@@ -37,5 +39,8 @@ export function assertSafeCodexExecArgs(args: string[]): void {
   }
   if (args.includes("--dangerously-bypass-approvals-and-sandbox")) {
     throw new Error("Codex exec args must never include dangerous bypass mode");
+  }
+  if (!args.includes('model_reasoning_effort="high"') && !args.includes('model_reasoning_effort="medium"') && !args.includes('model_reasoning_effort="low"')) {
+    throw new Error("Codex exec args must include a valid model_reasoning_effort override");
   }
 }

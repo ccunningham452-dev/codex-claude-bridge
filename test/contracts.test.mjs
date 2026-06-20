@@ -151,7 +151,7 @@ test("claude review args pin read-only and schema posture", () => {
   assert.equal(args.includes("--json-schema"), true);
   assert.equal(args[args.indexOf("--json-schema") + 1], '{"type":"object"}');
   assert.equal(args.includes("--effort"), true);
-  assert.equal(args[args.indexOf("--effort") + 1], "max");
+  assert.equal(args[args.indexOf("--effort") + 1], "high");
 });
 
 test("codex exec args pin sandbox and network posture", () => {
@@ -164,6 +164,7 @@ test("codex exec args pin sandbox and network posture", () => {
   assertSafeCodexExecArgs(args);
   assert.equal(args.includes("--sandbox"), true);
   assert.equal(args.includes("sandbox_workspace_write.network_access=false"), true);
+  assert.equal(args.includes('model_reasoning_effort="high"'), true);
   assert.equal(args.includes("--ignore-user-config"), true);
 });
 
@@ -177,7 +178,8 @@ test("git name-status parser keeps renamed target paths with spaces", () => {
 
 test("config validation rejects unsafe codex sandbox override", () => {
   assert.equal(validateBridgeConfig(DEFAULT_CONFIG).claude.reviewTimeoutMs, 1_200_000);
-  assert.equal(validateBridgeConfig(DEFAULT_CONFIG).claude.effort, "max");
+  assert.equal(validateBridgeConfig(DEFAULT_CONFIG).claude.effort, "high");
+  assert.equal(validateBridgeConfig(DEFAULT_CONFIG).codex.effort, "high");
   assert.throws(() =>
     validateBridgeConfig({
       ...DEFAULT_CONFIG,
@@ -193,6 +195,15 @@ test("config validation rejects unsafe codex sandbox override", () => {
       claude: {
         ...DEFAULT_CONFIG.claude,
         effort: "ultra",
+      },
+    }),
+  );
+  assert.throws(() =>
+    validateBridgeConfig({
+      ...DEFAULT_CONFIG,
+      codex: {
+        ...DEFAULT_CONFIG.codex,
+        effort: "max",
       },
     }),
   );

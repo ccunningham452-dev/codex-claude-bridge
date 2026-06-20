@@ -14,7 +14,10 @@ Configure them in the target repo's `bridge.config.json`:
     "codexImplementer": "default"
   },
   "claude": {
-    "effort": "max"
+    "effort": "high"
+  },
+  "codex": {
+    "effort": "high"
   }
 }
 ```
@@ -53,7 +56,25 @@ xhigh
 max
 ```
 
-The default is `max` because this tool is intended for high-quality review, not quick autocomplete.
+The default is `high`. Use `xhigh` or `max` for Claude only when you want slower, more expensive review.
+
+## Codex Effort
+
+`codex.effort` is passed to Codex as a config override:
+
+```bash
+codex exec -c model_reasoning_effort="<level>"
+```
+
+Allowed values:
+
+```txt
+low
+medium
+high
+```
+
+The default is `high`.
 
 ## Local And Third-Party Models
 

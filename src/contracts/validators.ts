@@ -135,6 +135,10 @@ export function validateBridgeConfig(value: unknown): BridgeConfig {
   const codex = expectObject(config.codex, "config.codex");
   expectExactString(codex.sandbox, "workspace-write", "config.codex.sandbox");
   expectExactString(codex.sessionStrategy, "fresh", "config.codex.sessionStrategy");
+  const codexEffort = expectString(codex.effort, "config.codex.effort");
+  if (!["low", "medium", "high"].includes(codexEffort)) {
+    throw new Error("config.codex.effort must be one of low, medium, high");
+  }
   expectBoolean(codex.networkAccess, "config.codex.networkAccess");
   const dependencyInstallPolicy = expectString(codex.dependencyInstallPolicy, "config.codex.dependencyInstallPolicy");
   if (!["bridge-preinstall", "manual", "allow-codex"].includes(dependencyInstallPolicy)) {

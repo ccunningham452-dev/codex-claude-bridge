@@ -141,7 +141,10 @@ In `bridge.config.json`:
     "codexImplementer": "default"
   },
   "claude": {
-    "effort": "max"
+    "effort": "high"
+  },
+  "codex": {
+    "effort": "high"
   }
 }
 ```
@@ -149,6 +152,7 @@ In `bridge.config.json`:
 - `models.claudeReviewer` is passed to `claude --model` when it is not `"default"`.
 - `models.codexImplementer` is passed to `codex --model` when it is not `"default"`.
 - `claude.effort` is passed to `claude --effort`; allowed values are `low`, `medium`, `high`, `xhigh`, and `max`.
+- `codex.effort` is passed to `codex -c model_reasoning_effort="<value>"`; allowed values are `low`, `medium`, and `high`.
 
 Use any model name that your installed `claude` or `codex` CLI accepts. The bridge does not hard-code a single reviewer or implementer model.
 

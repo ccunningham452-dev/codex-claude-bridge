@@ -81,11 +81,12 @@ export const DEFAULT_CONFIG: BridgeConfig = {
     settingSources: ["project"],
     sessionStrategy: "fresh",
     reviewTimeoutMs: 1_200_000,
-    effort: "max",
+    effort: "high",
   },
   codex: {
     sandbox: "workspace-write",
     sessionStrategy: "fresh",
+    effort: "high",
     networkAccess: false,
     dependencyInstallPolicy: "bridge-preinstall",
     neutralizeUserConfigWhereSupported: true,

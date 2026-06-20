@@ -60,12 +60,15 @@ Create `bridge.config.json` in the target repo when defaults are not enough. Mod
     "codexImplementer": "default"
   },
   "claude": {
-    "effort": "max"
+    "effort": "high"
+  },
+  "codex": {
+    "effort": "high"
   }
 }
 ```
 
-Use any model aliases accepted by the installed `claude` and `codex` CLIs. Do not claim arbitrary local-model support unless a provider adapter exists for that backend.
+Use any model aliases accepted by the installed `claude` and `codex` CLIs. Claude effort is passed through `--effort`; Codex effort is passed through `model_reasoning_effort`. Do not claim arbitrary local-model support unless a provider adapter exists for that backend.
 
 ## Spec Workflow
 

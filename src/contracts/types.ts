@@ -185,6 +185,7 @@ export type BridgeConfig = {
   codex: {
     sandbox: "workspace-write";
     sessionStrategy: "fresh";
+    effort: "low" | "medium" | "high";
     networkAccess: boolean;
     dependencyInstallPolicy: "bridge-preinstall" | "manual" | "allow-codex";
     neutralizeUserConfigWhereSupported: boolean;
