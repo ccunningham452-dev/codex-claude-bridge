@@ -201,7 +201,7 @@ The bridge will leave artifacts like:
   loop-state.json
   rounds/
     1/
-      prompt.md
+      claude-prompt.md
       review-result.json
       claude-review.md
       fix-result.json

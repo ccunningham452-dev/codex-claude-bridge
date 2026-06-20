@@ -150,7 +150,7 @@ async function checkVersion(checks: Check[], command: string, args: string[]): P
 async function runClaudeJsonProbe(checks: Check[], config: Awaited<ReturnType<typeof loadConfig>>["config"]): Promise<void> {
   const schema = await readReviewResultSchema();
   const prompt =
-    'Return only JSON matching this object: {"schemaVersion":"bridge.review_result.v1","status":"clear","summary":"doctor ok","findings":[],"resolvedFindingIds":[],"reRaisedFindingIds":[],"acceptedRejectionIds":[],"disputedFindingIds":[],"testGaps":[]}';
+    'This is a structured output health check for a local CLI. It is not a code review. Do not inspect files. Return exactly this JSON object and no other text: {"schemaVersion":"bridge.review_result.v1","status":"clear","summary":"doctor ok","findings":[],"resolvedFindingIds":[],"reRaisedFindingIds":[],"acceptedRejectionIds":[],"disputedFindingIds":[],"testGaps":[]}';
   const args = buildClaudeReviewArgs({ prompt, schema, config });
   const result = await runCommand("claude", args, { timeoutMs: 120_000 });
   if (result.exitCode !== 0) {

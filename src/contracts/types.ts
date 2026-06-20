@@ -48,7 +48,7 @@ export type DisputedFinding = {
   reason: string;
   disputedRound: number;
   ruling?: {
-    decidedBy: "chris";
+    decidedBy: "human";
     decision: "accepted" | "dismissed";
     reason: string;
     decidedAt: string;

@@ -76,6 +76,8 @@ high
 
 The default is `high`.
 
+The public bridge currently validates Codex effort as `low`, `medium`, or `high`. If a newer Codex CLI supports additional reasoning effort values, add them to the bridge validator before advertising them in config examples.
+
 ## Local And Third-Party Models
 
 This release does not claim arbitrary local model support.

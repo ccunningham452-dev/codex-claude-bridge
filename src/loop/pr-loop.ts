@@ -125,7 +125,7 @@ export function adjudicateDispute(input: {
   const adjudicated: DisputedFinding = {
     ...input.disputes[index],
     ruling: {
-      decidedBy: "chris",
+      decidedBy: "human",
       decision: input.ruling,
       reason: input.reason,
       decidedAt: input.decidedAt ?? new Date().toISOString(),
