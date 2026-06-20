@@ -1,0 +1,88 @@
+{
+  "schemaVersion": "bridge.config.v1",
+  "artifactRoot": ".automation",
+  "defaultBaseBranch": "main",
+  "models": {
+    "claudeReviewer": "default",
+    "codexImplementer": "default"
+  },
+  "loops": {
+    "spec": {
+      "minReviews": 2,
+      "maxReviews": 5,
+      "newFindingSeverityThresholdAfterRound1": "medium",
+      "allowedEditPaths": ["Planning/**", "docs/**", "specs/**", "**/*.md"],
+      "autoRevertOutOfScopeEdits": false
+    },
+    "pr": {
+      "maxReviews": 5,
+      "newFindingSeverityThresholdAfterRound1": "medium",
+      "maxConsecutiveVerificationFailures": 2
+    }
+  },
+  "diff": {
+    "maxBytes": 307200,
+    "exclude": [
+      "**/node_modules/**",
+      "**/.next/**",
+      "**/dist/**",
+      "**/build/**",
+      "**/coverage/**",
+      "**/*.lock",
+      "**/package-lock.json",
+      "**/pnpm-lock.yaml",
+      "**/yarn.lock",
+      "**/*.png",
+      "**/*.jpg",
+      "**/*.jpeg",
+      "**/*.gif",
+      "**/*.pdf"
+    ]
+  },
+  "redaction": {
+    "denyReadPatterns": [
+      ".env",
+      ".env.*",
+      "**/.env",
+      "**/.env.*",
+      "**/secrets/**",
+      "**/*secret*",
+      "**/*token*",
+      "**/*key*",
+      "**/*.pem",
+      "**/*.p12",
+      "**/*.mobileprovision"
+    ]
+  },
+  "verification": {
+    "commands": [
+      { "name": "lint", "command": "npm run lint" },
+      { "name": "typecheck", "command": "npm run typecheck" },
+      { "name": "test", "command": "npm test" },
+      { "name": "build", "command": "npm run build" }
+    ],
+    "ciWaitSeconds": 900
+  },
+  "git": {
+    "branchPrefix": "feat/",
+    "autoCommitImplementation": false,
+    "autoPush": false,
+    "createDraftPr": false,
+    "reviewCommitMessage": "fix(review): address findings {ids} [bridge run {runId}]",
+    "postPrComments": false
+  },
+  "claude": {
+    "strictMcpConfig": true,
+    "settingSources": ["project"],
+    "sessionStrategy": "fresh",
+    "reviewTimeoutMs": 1200000,
+    "effort": "max"
+  },
+  "codex": {
+    "sandbox": "workspace-write",
+    "sessionStrategy": "fresh",
+    "networkAccess": false,
+    "dependencyInstallPolicy": "bridge-preinstall",
+    "neutralizeUserConfigWhereSupported": true
+  }
+}

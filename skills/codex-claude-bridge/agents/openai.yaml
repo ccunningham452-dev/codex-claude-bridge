@@ -1,0 +1,5 @@
+interface:
+  display_name: "Codex Claude Bridge"
+  short_description: "Run Codex and Claude Code review loops"
+  brand_color: "#111827"
+  default_prompt: "Use $codex-claude-bridge to spec, review, implement, and stop before merge."

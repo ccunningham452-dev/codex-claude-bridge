@@ -1,0 +1,31 @@
+{
+  "name": "codex-claude-bridge",
+  "version": "0.1.0",
+  "description": "Run auditable Codex implementation and Claude Code review loops from local CLIs.",
+  "author": {
+    "name": "Chris Cunningham",
+    "url": "https://github.com/ccunningham452-dev"
+  },
+  "homepage": "https://github.com/ccunningham452-dev/codex-claude-bridge",
+  "repository": "https://github.com/ccunningham452-dev/codex-claude-bridge",
+  "license": "MIT",
+  "keywords": ["codex", "claude-code", "code-review", "automation", "agent-loop"],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Codex Claude Bridge",
+    "shortDescription": "Run Codex and Claude Code review loops.",
+    "longDescription": "A local CLI bridge for auditable two-agent coding workflows: Codex writes specs and code, Claude Code reviews, the bridge stores every artifact and stops before merge.",
+    "developerName": "Chris Cunningham",
+    "category": "Productivity",
+    "capabilities": ["Interactive", "Write"],
+    "websiteURL": "https://github.com/ccunningham452-dev/codex-claude-bridge",
+    "privacyPolicyURL": "https://github.com/ccunningham452-dev/codex-claude-bridge/blob/main/SECURITY.md",
+    "termsOfServiceURL": "https://github.com/ccunningham452-dev/codex-claude-bridge/blob/main/README.md",
+    "defaultPrompt": [
+      "Use the bridge to spec, review, implement, and stop before merge.",
+      "Use the bridge to run Claude review on this PR.",
+      "Use the bridge to review and harden this spec."
+    ],
+    "brandColor": "#111827"
+  }
+}

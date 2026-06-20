@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "bridge.review_result.v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "status",
+    "summary",
+    "findings",
+    "resolvedFindingIds",
+    "reRaisedFindingIds",
+    "acceptedRejectionIds",
+    "disputedFindingIds",
+    "testGaps"
+  ],
+  "properties": {
+    "schemaVersion": { "const": "bridge.review_result.v1" },
+    "status": { "enum": ["clear", "clear_to_merge", "findings", "blocked"] },
+    "summary": { "type": "string" },
+    "findings": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/finding" }
+    },
+    "resolvedFindingIds": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "reRaisedFindingIds": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "acceptedRejectionIds": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "disputedFindingIds": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "testGaps": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "blockedReason": { "type": "string" }
+  },
+  "$defs": {
+    "finding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "severity",
+        "title",
+        "evidence",
+        "recommendation",
+        "requiresCodexFix",
+        "firstSeenRound"
+      ],
+      "properties": {
+        "id": { "type": "string" },
+        "stableKey": { "type": "string" },
+        "severity": { "enum": ["critical", "high", "medium", "low"] },
+        "file": { "type": "string" },
+        "line": { "type": "number" },
+        "title": { "type": "string" },
+        "evidence": { "type": "string" },
+        "recommendation": { "type": "string" },
+        "requiresCodexFix": { "type": "boolean" },
+        "firstSeenRound": { "type": "number" }
+      }
+    }
+  }
+}

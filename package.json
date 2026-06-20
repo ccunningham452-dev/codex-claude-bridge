@@ -1,0 +1,49 @@
+{
+  "name": "codex-claude-bridge",
+  "version": "0.1.0",
+  "description": "Local CLI bridge that lets Codex implement and Claude Code review through auditable loops.",
+  "private": false,
+  "type": "module",
+  "license": "MIT",
+  "author": "Chris Cunningham",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ccunningham452-dev/codex-claude-bridge.git"
+  },
+  "homepage": "https://github.com/ccunningham452-dev/codex-claude-bridge#readme",
+  "bugs": {
+    "url": "https://github.com/ccunningham452-dev/codex-claude-bridge/issues"
+  },
+  "bin": {
+    "codex-claude-bridge": "./dist/cli.js"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json && cp src/contracts/review-result.schema.json dist/contracts/review-result.schema.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "npm run build && node --test test/*.test.mjs",
+    "doctor": "node dist/cli.js doctor --skip-claude-probe",
+    "prepack": "npm run build"
+  },
+  "files": [
+    "dist/",
+    "skills/",
+    ".codex-plugin/",
+    "bridge.config.example.json",
+    "README.md",
+    "SECURITY.md",
+    "LICENSE"
+  ],
+  "keywords": [
+    "codex",
+    "claude",
+    "claude-code",
+    "agent",
+    "code-review",
+    "automation",
+    "ai"
+  ],
+  "devDependencies": {
+    "@types/node": "^24.10.1",
+    "typescript": "^6.0.3"
+  }
+}

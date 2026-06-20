@@ -1,0 +1,20 @@
+{
+  "name": "codex-claude-bridge-marketplace",
+  "interface": {
+    "displayName": "Codex Claude Bridge"
+  },
+  "plugins": [
+    {
+      "name": "codex-claude-bridge",
+      "source": {
+        "source": "local",
+        "path": "./"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}
