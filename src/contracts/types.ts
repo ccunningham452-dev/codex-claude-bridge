@@ -65,6 +65,7 @@ export type ReviewRequest = {
   schemaVersion: "bridge.review_request.v1";
   runId: string;
   repoPath: string;
+  snapshotRoot: string;
   branch: string;
   gitHeadSha: string;
   gitStatusHash: string;

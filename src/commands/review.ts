@@ -69,6 +69,7 @@ export async function runReview(args: ParsedArgs): Promise<number> {
       schemaVersion: "bridge.review_request.v1",
       runId: path.basename(paths.runRoot),
       repoPath: cwd,
+      snapshotRoot: snapshot.snapshotRoot,
       branch: git.branch,
       gitHeadSha: git.gitHeadSha,
       gitStatusHash: git.gitStatusHash,
@@ -229,6 +230,12 @@ Review discipline:
 - Use the summary for a detailed verdict, the important positive/negative shape of the review, required pins, and non-blocking notes.
 - Populate testGaps with specific missing verification cases, not generic "add tests" advice.
 - Prefer fewer, higher-signal findings over broad nit lists.
+
+Repository context:
+- Original repo path: ${request.repoPath}
+- Claude working directory and review snapshot: ${request.snapshotRoot}
+- Treat the snapshot as the source of truth for file reads. Use Read/Grep/Glob inside this snapshot to verify claims.
+- The live repo path is included for orientation only. Do not assume files outside the snapshot are available.
 
 Artifact path:
 ${request.artifactPath ?? "not provided"}

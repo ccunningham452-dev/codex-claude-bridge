@@ -157,6 +157,7 @@ export async function runPrReviewPass(input: {
     schemaVersion: "bridge.review_request.v1",
     runId,
     repoPath: input.cwd,
+    snapshotRoot: snapshot.snapshotRoot,
     branch: git.branch,
     gitHeadSha: git.gitHeadSha,
     gitStatusHash: git.gitStatusHash,
@@ -503,6 +504,12 @@ Later rounds are not cold re-reviews:
 - Accept Codex rejections when justified, or re-raise the same finding id when still real.
 - Raise new findings only at or above the configured severity threshold.
 - Do not re-raise ignored below-threshold findings unless new evidence makes them meet this round's severity threshold.
+
+Repository context:
+- Original repo path: ${request.repoPath}
+- Claude working directory and review snapshot: ${request.snapshotRoot}
+- Treat the snapshot as the source of truth for file reads. Use Read/Grep/Glob inside this snapshot to verify claims.
+- The live repo path is included for orientation only. Do not assume files outside the snapshot are available.
 
 Artifact path:
 ${request.artifactPath ?? "not provided"}

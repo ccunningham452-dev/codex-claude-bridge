@@ -147,13 +147,25 @@ test("review dry run prompt discloses snapshot exclusions", async () => {
   ], { cwd: process.cwd(), encoding: "utf8" });
   const parsed = JSON.parse(output);
   const prompt = await readFile(path.join(parsed.runRoot, "rounds", "1", "claude-prompt.md"), "utf8");
+  const request = JSON.parse(await readFile(path.join(parsed.runRoot, "rounds", "1", "review-request.json"), "utf8"));
+  const snapshotRoot = path.join(parsed.runRoot, "sanitised-snapshot");
 
+  assert.equal(request.repoPath, repo);
+  assert.equal(request.snapshotRoot, snapshotRoot);
+  assert.match(prompt, /Repository context:/);
+  assert.match(prompt, new RegExp(`Original repo path: ${escapeRegex(repo)}`));
+  assert.match(prompt, new RegExp(`Claude working directory and review snapshot: ${escapeRegex(snapshotRoot)}`));
+  assert.match(prompt, /Treat the snapshot as the source of truth for file reads/);
   assert.match(prompt, /Snapshot exclusions:/);
   assert.match(prompt, /excluded: \.env/);
   assert.match(prompt, /excluded: package-lock\.json/);
 
   await rm(repo, { recursive: true, force: true });
 });
+
+function escapeRegex(value) {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
 
 test("explicit denied artifacts are copied with an override note and redacted", async () => {
   const root = await mkdtemp(path.join(tmpdir(), "bridge-snapshot-denied-artifact-"));
